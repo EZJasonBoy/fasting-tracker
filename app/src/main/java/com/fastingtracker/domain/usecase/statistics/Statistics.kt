@@ -11,5 +11,6 @@ data class Statistics(
     val averageMood: Double?,
     val averageHunger: Double?,
     val currentStreak: Int = 0,
+    val longestStreak: Int = 0,
     val achievements: List<Achievement> = emptyList()
 )

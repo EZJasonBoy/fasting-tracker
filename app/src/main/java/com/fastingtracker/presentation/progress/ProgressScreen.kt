@@ -91,6 +91,7 @@ import com.fastingtracker.domain.model.Plan
 import com.fastingtracker.domain.model.ShareCardBuilder
 import com.fastingtracker.domain.model.ShareCardPayload
 import com.fastingtracker.domain.usecase.statistics.AchievementKey
+import com.fastingtracker.domain.util.DailyFastingDistributor
 import com.fastingtracker.presentation.components.DateTimePickerFlow
 import com.fastingtracker.presentation.components.FastingVisuals
 import com.fastingtracker.presentation.share.ShareCardPeekDialog
@@ -644,11 +645,8 @@ private fun WeeklyChartCard(
     val last7Days = remember(today) { (6 downTo 0).map { today.minusDays(it.toLong()) } }
 
     val hoursPerDay = remember(sessions, last7Days) {
-        last7Days.map { date ->
-            sessions
-                .filter { s -> s.endTime != null && s.startTime.atZone(zone).toLocalDate() == date }
-                .sumOf { s -> Duration.between(s.startTime, s.endTime!!).toMinutes() / 60.0 }
-        }
+        val dailyMap = DailyFastingDistributor.hoursByDay(sessions, zone)
+        last7Days.map { date -> dailyMap[date] ?: 0.0 }
     }
     var selectedIdx by remember { mutableIntStateOf(6) }
     val maxHours = max(ceil(hoursPerDay.maxOrNull() ?: 0.0), 24.0)
@@ -902,13 +900,7 @@ private fun MonthlyHeatmapCard(
     }
 
     val dailyHours = remember(sessions, displayedMonth) {
-        sessions
-            .filter { it.endTime != null }
-            .groupBy { it.startTime.atZone(zone).toLocalDate() }
-            .filterKeys { YearMonth.from(it) == displayedMonth }
-            .mapValues { (_, list) ->
-                list.sumOf { Duration.between(it.startTime, it.endTime!!).toMinutes() / 60.0 }
-            }
+        DailyFastingDistributor.hoursForMonth(sessions, displayedMonth, zone)
     }
 
     val daysInMonth = displayedMonth.lengthOfMonth()

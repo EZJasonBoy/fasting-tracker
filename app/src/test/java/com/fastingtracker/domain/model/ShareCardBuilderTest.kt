@@ -178,10 +178,11 @@ class ShareCardBuilderTest {
         val weekly = ShareCardBuilder.weekly(sessions, currentStreak = 3, today = today, zone = utc)
         assertNotNull(weekly)
         assertEquals(7, weekly!!.days.size)
-        assertEquals(2, weekly.goalDaysCount) // 16h and 20h
+        // Calendar-day split: Dec 7=4h, Dec 8=16h, Dec 9=14h, Dec 10=16h (total 50h across 4 days)
+        assertEquals(2, weekly.goalDaysCount) // Dec 8 (16h) and Dec 10 (16h)
         assertEquals(50.0, weekly.totalHours, 0.01)
-        assertEquals(50.0 / 3.0, weekly.averageHours, 0.01)
-        assertEquals(20.0, weekly.longestHours, 0.01)
+        assertEquals(50.0 / 4.0, weekly.averageHours, 0.01)
+        assertEquals(16.0, weekly.longestHours, 0.01)
         assertEquals(24.0, weekly.yAxisCeiling, 0.01)
         assertFalse(weekly.supportsMoodAndNotesToggle)
     }
@@ -205,7 +206,7 @@ class ShareCardBuilderTest {
             )
         )
 
-        // December has 2 completed fasts (40h total, 20h avg, 24h longest)
+        // December has 2 completed fasts split across 4 days (Dec 8=4h, Dec 9=20h, Dec 10=4h, Dec 11=12h)
         val dec = ShareCardBuilder.monthlyHeatmap(
             sessions = sessions,
             displayedMonth = YearMonth.of(2025, 12),
@@ -217,7 +218,7 @@ class ShareCardBuilderTest {
         assertEquals(40.0, dec.totalHours, 0.01)
         assertEquals(20.0, dec.averageHours, 0.01)
         assertEquals(24.0, dec.longestHours, 0.01)
-        assertEquals(2, dec.dailyHours.size)
+        assertEquals(4, dec.dailyHours.size)
     }
 
     @Test

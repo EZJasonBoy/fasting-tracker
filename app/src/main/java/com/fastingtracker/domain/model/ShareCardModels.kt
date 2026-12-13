@@ -1,6 +1,7 @@
 package com.fastingtracker.domain.model
 
 import com.fastingtracker.domain.usecase.statistics.FastingProgress
+import com.fastingtracker.domain.util.DailyFastingDistributor
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -166,11 +167,9 @@ object ShareCardBuilder {
         zone: ZoneId = ZoneId.systemDefault()
     ): ShareCardPayload.Weekly? {
         val last7Days = (6 downTo 0).map { today.minusDays(it.toLong()) }
+        val dailyMap = DailyFastingDistributor.hoursByDay(sessions, zone)
         val points = last7Days.map { date ->
-            val hours = sessions
-                .filter { s -> s.endTime != null && s.startTime.atZone(zone).toLocalDate() == date }
-                .sumOf { s -> Duration.between(s.startTime, s.endTime!!).toMinutes().coerceAtLeast(0L) / 60.0 }
-            WeeklyShareDay(date = date, totalHours = hours)
+            WeeklyShareDay(date = date, totalHours = dailyMap[date] ?: 0.0)
         }
         val recorded = points.filter { it.totalHours > 0.0 }
         if (recorded.isEmpty()) return null
@@ -198,22 +197,15 @@ object ShareCardBuilder {
         currentStreak: Int,
         zone: ZoneId = ZoneId.systemDefault()
     ): ShareCardPayload.MonthlyHeatmap? {
-        val monthSessions = sessions.filter { s ->
-            s.endTime != null && YearMonth.from(s.startTime.atZone(zone).toLocalDate()) == displayedMonth
-        }
+        val monthSessions = DailyFastingDistributor.sessionsIntersectingMonth(sessions, displayedMonth, zone)
         if (monthSessions.isEmpty()) return null
 
         val durations = monthSessions.map { s ->
             Duration.between(s.startTime, s.endTime!!).toMinutes().coerceAtLeast(0L) / 60.0
         }
-        val dailyHours = monthSessions
-            .groupBy { it.startTime.atZone(zone).toLocalDate() }
-            .mapValues { (_, list) ->
-                list.sumOf { Duration.between(it.startTime, it.endTime!!).toMinutes().coerceAtLeast(0L) / 60.0 }
-            }
-
-        val totalHours = durations.sum()
-        val averageHours = totalHours / durations.size
+        val dailyHours = DailyFastingDistributor.hoursForMonth(sessions, displayedMonth, zone)
+        val totalHours = dailyHours.values.sum()
+        val averageHours = durations.sum() / durations.size
         val longestHours = durations.maxOrNull() ?: 0.0
 
         return ShareCardPayload.MonthlyHeatmap(

@@ -144,4 +144,32 @@ class GetStatisticsUseCaseTest {
         coVerify(exactly = 1) { planRepo.getAllPlans() }
         coVerify(exactly = 0) { planRepo.getPlanById(any()) }
     }
+
+    @Test
+    fun `7-day streak achievement stays unlocked based on longestStreak even when currentStreak is zero`() = runTest {
+        val base = Instant.parse("2025-01-01T18:00:00Z")
+        val oldWeek = (0L..6L).map { day ->
+            val s = base.plus(Duration.ofDays(day))
+            FastingSession(
+                id = day + 1,
+                startTime = s,
+                endTime = s.plus(Duration.ofHours(18)),
+                planId = 1L,
+                initialPhase = FastingPhase.FASTING,
+                mood = null,
+                hunger = null,
+                waterMl = null,
+                notes = null,
+                createdAt = s,
+                updatedAt = s
+            )
+        }
+        coEvery { sessionRepo.getAllSessions() } returns oldWeek
+
+        val stats = useCase()
+        assertEquals(0, stats.currentStreak)
+        assertEquals(7, stats.longestStreak)
+        val badge7d = stats.achievements.first { it.labelKey == AchievementKey.STREAK_7_DAYS }
+        assertEquals(true, badge7d.unlocked)
+    }
 }

@@ -49,7 +49,7 @@ class GetStatisticsUseCase @Inject constructor(
 
         val moods = completedSessions.mapNotNull { it.mood }
         val hungers = completedSessions.mapNotNull { it.hunger }
-        val streak = StreakCalculator.calculate(completedSessions)
+        val streakResult = StreakCalculator.evaluate(allSessions)
 
         return Statistics(
             totalSessions = completedSessions.size,
@@ -58,15 +58,16 @@ class GetStatisticsUseCase @Inject constructor(
             longestFastingTimeHours = longestMinutes / 60.0,
             averageMood = if (moods.isNotEmpty()) moods.average() else null,
             averageHunger = if (hungers.isNotEmpty()) hungers.average() else null,
-            currentStreak = streak,
-            achievements = calculateAchievements(completedSessions, completedSessions.size, streak)
+            currentStreak = streakResult.currentStreak,
+            longestStreak = streakResult.longestStreak,
+            achievements = calculateAchievements(completedSessions, completedSessions.size, streakResult.longestStreak)
         )
     }
 
     private fun calculateAchievements(
         completedSessions: List<FastingSession>,
         totalCount: Int,
-        streak: Int
+        longestStreak: Int
     ): List<Achievement> {
         val longestHours = completedSessions.mapNotNull { s ->
             s.endTime?.let { Duration.between(s.startTime, it).toMinutes() / 60.0 }
@@ -77,7 +78,7 @@ class GetStatisticsUseCase @Inject constructor(
             Achievement("club_16h", AchievementKey.CLUB_16H, longestHours >= 16.0),
             Achievement("club_18h", AchievementKey.CLUB_18H, longestHours >= 18.0),
             Achievement("warrior_24h", AchievementKey.WARRIOR_24H, longestHours >= 24.0),
-            Achievement("streak_7d", AchievementKey.STREAK_7_DAYS, streak >= 7)
+            Achievement("streak_7d", AchievementKey.STREAK_7_DAYS, longestStreak >= 7)
         )
     }
 }

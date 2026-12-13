@@ -59,7 +59,7 @@ class HomeViewModel @Inject constructor(
     ) { activeSession, plans, allSessions, savedPlanId, _ ->
         val now = Instant.now()
         val completedSessions = allSessions.filter { it.endTime != null }
-        val streak = StreakCalculator.calculate(completedSessions)
+        val streak = StreakCalculator.calculate(allSessions)
         val defaultPlan = plans.firstOrNull { it.id == savedPlanId }
             ?: plans.firstOrNull { it.fastingHours == 16 && it.eatingHours == 8 }
             ?: plans.firstOrNull()
