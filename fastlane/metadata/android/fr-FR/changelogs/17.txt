@@ -1,0 +1,4 @@
+v2.2.1 :
+- Calcul de série amélioré pour les jeûnes nocturnes et prolongés (48h/72h) : plus de remise à 0 le lendemain matin ni pendant un jeûne en cours
+- Répartition uniforme par jour calendaire (00:00–24:00) sur le graphique 7 jours, le rythme mensuel et les cartes de partage
+- Le badge « Série de 7 jours » reste désormais débloqué selon votre plus longue série

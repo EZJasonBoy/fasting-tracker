@@ -1,0 +1,4 @@
+v2.2.1:
+- Cálculo de rachas mejorado para ayunos nocturnos y prolongados (48h/72h): ya no se reinicia a 0 a la mañana siguiente ni durante un ayuno activo
+- División uniforme por día natural (00:00–24:00) en el gráfico de 7 días, el ritmo mensual y las tarjetas compartidas
+- La insignia «Racha de 7 días» ahora permanece desbloqueada según tu racha más larga

@@ -1,0 +1,4 @@
+v2.2.1:
+- Improved streak tracking for overnight and multi-day fasts: streaks no longer reset to 0 the next morning or while an extended 48h/72h fast is in progress
+- Unified 00:00–24:00 calendar-day hour distribution across the 7-day bar chart, monthly heatmap, and share cards
+- The 7-Day Streak achievement badge now stays unlocked based on your longest streak

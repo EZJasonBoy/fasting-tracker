@@ -1,0 +1,4 @@
+v2.2.1:
+- Verbesserte Serien-Berechnung für Übernacht- und mehrtägiges Fasten (48h/72h): kein fälschlicher Reset auf 0 am nächsten Morgen oder während eines laufenden Fastens
+- Einheitliche Kalendertags-Aufteilung (00:00–24:00) im 7-Tage-Diagramm, Monatsrhythmus und in den Teilen-Karten
+- Das Abzeichen „7-Tage-Serie“ bleibt nun dauerhaft anhand deiner längsten Serie freigeschaltet
