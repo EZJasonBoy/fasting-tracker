@@ -1,0 +1,4 @@
+v2.3.0:
+- Neuer Essensfenster-Hinweis: In den Einstellungen aktivierbar für eine ruhige Erinnerung vor deinem nächsten täglichen Fasten
+- Wähle deinen Zeitpunkt: bei Ende sowie 15 Min., 30 Min. oder 1 Std. vorher (standardmäßig aus, nur ein Hinweis pro Fenster)
+- Ausgewogenere Proportionen und Ränder für das App-Symbol auf dem Startbildschirm

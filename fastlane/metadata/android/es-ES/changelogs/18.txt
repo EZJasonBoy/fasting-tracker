@@ -1,0 +1,4 @@
+v2.3.0:
+- Nuevo aviso de ventana de comida: actívalo en Ajustes para recibir un recordatorio suave antes de tu próximo ayuno diario
+- Elige cuándo recibirlo: al final, o 15 min, 30 min o 1 hora antes (desactivado por defecto, solo un aviso por ventana)
+- Proporciones y márgenes del icono de la app refinados para un aspecto más equilibrado

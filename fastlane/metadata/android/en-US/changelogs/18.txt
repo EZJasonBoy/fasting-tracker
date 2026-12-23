@@ -1,0 +1,4 @@
+v2.3.0:
+- New Eating Window Reminder: turn it on in Settings to get a gentle heads-up before your next daily fast starts
+- Choose your preferred timing: at the end of your eating window, or 15 min, 30 min, or 1 hour before (one calm reminder per window, off by default)
+- Refined the app icon proportions on your home screen for cleaner visual balance

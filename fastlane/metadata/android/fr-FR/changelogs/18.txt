@@ -1,0 +1,4 @@
+v2.3.0 :
+- Nouveau rappel de fenêtre alimentaire : activez-le dans Réglages pour recevoir un rappel doux avant votre prochain jeûne quotidien
+- Choisissez le moment idéal : à la fin, ou 15 min, 30 min ou 1 heure avant (désactivé par défaut, un seul rappel par fenêtre)
+- Proportions et marges de l'icône d'application affinées pour un rendu plus équilibré
