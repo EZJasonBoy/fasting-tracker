@@ -38,6 +38,14 @@ interface SettingsRepository {
     suspend fun isMinimalNotification(): Boolean
     suspend fun setMinimalNotification(minimal: Boolean)
 
+    fun observeEatingWindowReminderEnabled(): Flow<Boolean>
+    suspend fun isEatingWindowReminderEnabled(): Boolean
+    suspend fun setEatingWindowReminderEnabled(enabled: Boolean)
+
+    fun observeEatingWindowReminderLeadMinutes(): Flow<Int>
+    suspend fun getEatingWindowReminderLeadMinutes(): Int
+    suspend fun setEatingWindowReminderLeadMinutes(minutes: Int)
+
     suspend fun getLastReviewPromptTimestamp(): Long?
     suspend fun getLastReviewPromptVersion(): String?
     suspend fun recordReviewPromptAttempt(timestampMillis: Long, appVersion: String)

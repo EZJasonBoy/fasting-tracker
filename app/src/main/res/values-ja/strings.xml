@@ -276,4 +276,17 @@
     <string name="share_month_fasts_label">回数</string>
     <string name="share_total_hours_subtitle">合計 %1$d時間</string>
     <string name="share_progress_of_plan">%1$d%% · %2$s</string>
+
+    <!-- Gentle Eating-Window Transition Alert (SPEC.md §3.5 & §7.7) -->
+    <string name="notif_eating_reminder_title">食事終了リマインダー</string>
+    <string name="notif_eating_reminder_desc">次の断食開始前にやさしくお知らせ</string>
+    <string name="notif_eating_lead_0">終了時</string>
+    <string name="notif_eating_lead_15">15分前</string>
+    <string name="notif_eating_lead_30">30分前</string>
+    <string name="notif_eating_lead_60">1時間前</string>
+    <string name="notif_eating_ending_title">食事ウィンドウ終了間近</string>
+    <string name="notif_eating_ending_body_minutes">次の %1$s 断食まであと %2$d 分（%3$s）。</string>
+    <string name="notif_eating_ending_body_hour">次の %1$s 断食まであと 1 時間（%2$s）。</string>
+    <string name="notif_eating_ready_title">次の断食の時間です</string>
+    <string name="notif_eating_ready_body">%1$s の食事ウィンドウは %2$s までです。</string>
 </resources>

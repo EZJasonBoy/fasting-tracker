@@ -3,6 +3,7 @@ package com.fastingtracker.presentation.progress
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fastingtracker.R
+import com.fastingtracker.domain.coordinator.FastingSessionCoordinator
 import com.fastingtracker.domain.repository.FastingSessionRepository
 import com.fastingtracker.domain.repository.PlanRepository
 import com.fastingtracker.domain.usecase.fasting.DeleteSessionUseCase
@@ -29,7 +30,8 @@ class ProgressViewModel @Inject constructor(
     planRepository: PlanRepository,
     private val getStatisticsUseCase: GetStatisticsUseCase,
     private val saveSessionRecordUseCase: SaveSessionRecordUseCase,
-    private val deleteSessionUseCase: DeleteSessionUseCase
+    private val deleteSessionUseCase: DeleteSessionUseCase,
+    private val coordinator: FastingSessionCoordinator
 ) : ViewModel() {
 
     private val _effects = Channel<ProgressEffect>(Channel.BUFFERED)
@@ -77,6 +79,7 @@ class ProgressViewModel @Inject constructor(
                 notes = notes
             )
             result.onSuccess {
+                coordinator.syncActiveSurfaces(rescheduleAlarms = true)
                 onSaved()
                 _effects.send(ProgressEffect.ShowMessage(R.string.record_updated_toast))
             }.onFailure { err ->
@@ -98,7 +101,10 @@ class ProgressViewModel @Inject constructor(
     fun deleteSession(sessionId: Long) {
         viewModelScope.launch {
             deleteSessionUseCase(sessionId)
-                .onSuccess { _effects.send(ProgressEffect.ShowMessage(R.string.record_deleted_toast)) }
+                .onSuccess {
+                    coordinator.syncActiveSurfaces(rescheduleAlarms = true)
+                    _effects.send(ProgressEffect.ShowMessage(R.string.record_deleted_toast))
+                }
                 .onFailure { e -> _effects.send(ProgressEffect.ShowError(e.message ?: "Failed to delete")) }
         }
     }

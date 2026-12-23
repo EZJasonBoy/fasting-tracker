@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -69,6 +70,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -82,6 +84,7 @@ import com.fastingtracker.billing.DonationState
 import com.fastingtracker.domain.model.AppLanguage
 import com.fastingtracker.domain.model.AppTheme
 import com.fastingtracker.domain.model.NotificationType
+import com.fastingtracker.domain.util.EatingWindowReminderCalculator
 import com.fastingtracker.ui.theme.LocalFastingColors
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -327,6 +330,64 @@ fun SettingsScreen(
                                 checked = isCompleteEnabled,
                                 onCheckedChange = { viewModel.onNotificationToggle(NotificationType.FASTING_END, it) }
                             )
+                            Spacer(modifier = Modifier.height(10.dp))
+                            HorizontalDivider(color = fastingColors.cardBorder)
+                            Spacer(modifier = Modifier.height(10.dp))
+                            ToggleRow(
+                                title = stringResource(R.string.notif_eating_reminder_title),
+                                description = stringResource(R.string.notif_eating_reminder_desc),
+                                checked = uiState.eatingWindowReminderEnabled,
+                                onCheckedChange = viewModel::onEatingWindowReminderToggle
+                            )
+                            if (uiState.eatingWindowReminderEnabled) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = 8.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    EatingWindowReminderCalculator.SUPPORTED_LEAD_MINUTES.forEach { minutes ->
+                                        val isSelected = uiState.eatingWindowReminderLeadMinutes == minutes
+                                        val labelRes = when (minutes) {
+                                            0 -> R.string.notif_eating_lead_0
+                                            15 -> R.string.notif_eating_lead_15
+                                            60 -> R.string.notif_eating_lead_60
+                                            else -> R.string.notif_eating_lead_30
+                                        }
+                                        Surface(
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .heightIn(min = 34.dp),
+                                            shape = RoundedCornerShape(10.dp),
+                                            color = if (isSelected) fastingColors.eatSoftBg else MaterialTheme.colorScheme.surfaceContainer,
+                                            border = BorderStroke(
+                                                width = 1.dp,
+                                                color = if (isSelected) fastingColors.eatGradientStart else fastingColors.cardBorder
+                                            ),
+                                            onClick = { viewModel.onEatingWindowReminderLeadMinutesChange(minutes) }
+                                        ) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(horizontal = 4.dp, vertical = 7.dp),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Text(
+                                                    text = stringResource(labelRes),
+                                                    style = MaterialTheme.typography.labelSmall.copy(
+                                                        fontFeatureSettings = "tnum"
+                                                    ),
+                                                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                                                    color = if (isSelected) fastingColors.eatGradientStart else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    maxLines = 1,
+                                                    softWrap = false,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }

@@ -276,4 +276,17 @@
     <string name="share_month_fasts_label">횟수</string>
     <string name="share_total_hours_subtitle">총 %1$d시간</string>
     <string name="share_progress_of_plan">%1$d%% · %2$s</string>
+
+    <!-- Gentle Eating-Window Transition Alert (SPEC.md §3.5 & §7.7) -->
+    <string name="notif_eating_reminder_title">식사 종료 알림</string>
+    <string name="notif_eating_reminder_desc">다음 단식 시작 전 부드럽게 알림</string>
+    <string name="notif_eating_lead_0">정시</string>
+    <string name="notif_eating_lead_15">15분 전</string>
+    <string name="notif_eating_lead_30">30분 전</string>
+    <string name="notif_eating_lead_60">1시간 전</string>
+    <string name="notif_eating_ending_title">식사 시간 곧 종료</string>
+    <string name="notif_eating_ending_body_minutes">다음 %1$s 단식까지 %2$d분 남았습니다 (%3$s).</string>
+    <string name="notif_eating_ending_body_hour">다음 %1$s 단식까지 1시간 남았습니다 (%2$s).</string>
+    <string name="notif_eating_ready_title">다음 단식 준비 완료</string>
+    <string name="notif_eating_ready_body">%1$s 식사 시간이 %2$s에 종료됩니다.</string>
 </resources>

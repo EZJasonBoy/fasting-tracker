@@ -276,4 +276,17 @@
     <string name="share_month_fasts_label">Jeûnes</string>
     <string name="share_total_hours_subtitle">%1$dh au total</string>
     <string name="share_progress_of_plan">%1$d%% · %2$s</string>
+
+    <!-- Gentle Eating-Window Transition Alert (SPEC.md §3.5 & §7.7) -->
+    <string name="notif_eating_reminder_title">Rappel de fenêtre</string>
+    <string name="notif_eating_reminder_desc">Rappel doux avant votre prochain jeûne</string>
+    <string name="notif_eating_lead_0">À la fin</string>
+    <string name="notif_eating_lead_15">15 min</string>
+    <string name="notif_eating_lead_30">30 min</string>
+    <string name="notif_eating_lead_60">1 h</string>
+    <string name="notif_eating_ending_title">Fin de fenêtre proche</string>
+    <string name="notif_eating_ending_body_minutes">Plus que %2$d min avant votre prochain jeûne %1$s (%3$s).</string>
+    <string name="notif_eating_ending_body_hour">Plus qu\'1 heure avant votre prochain jeûne %1$s (%2$s).</string>
+    <string name="notif_eating_ready_title">Prêt pour le prochain jeûne</string>
+    <string name="notif_eating_ready_body">Votre fenêtre alimentaire %1$s se termine à %2$s.</string>
 </resources>

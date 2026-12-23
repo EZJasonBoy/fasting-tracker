@@ -12,6 +12,7 @@ import com.fastingtracker.domain.usecase.fasting.StartFastingUseCase
 import com.fastingtracker.domain.usecase.fasting.SwitchActivePlanUseCase
 import com.fastingtracker.domain.usecase.fasting.UpdateActiveStartTimeUseCase
 import com.fastingtracker.domain.usecase.statistics.GetCurrentFastingProgressUseCase
+import com.fastingtracker.domain.util.EatingWindowReminderCalculator
 import com.fastingtracker.notification.FastingAlarmScheduler
 import com.fastingtracker.notification.LiveUpdateRefreshWorker
 import com.fastingtracker.notification.NotificationHelper
@@ -89,7 +90,7 @@ class FastingSessionCoordinator @Inject constructor(
                 Result.failure(result.exceptionOrNull() ?: IllegalStateException("Plan switch failed"))
             }
         } else {
-            syncActiveSurfaces(rescheduleAlarms = false)
+            syncActiveSurfaces(rescheduleAlarms = true)
             Result.success(Unit)
         }
     }
@@ -103,7 +104,7 @@ class FastingSessionCoordinator @Inject constructor(
         val result = endFastingUseCase(endTime = endTime, mood = mood, notes = notes)
         if (result.isSuccess) {
             activeSessionId?.let { alarmScheduler.cancelAllAlarmsForSession(it) }
-            syncActiveSurfaces(rescheduleAlarms = false)
+            syncActiveSurfaces(rescheduleAlarms = true)
         }
         return result
     }
@@ -123,6 +124,7 @@ class FastingSessionCoordinator @Inject constructor(
                 .onFailure { Log.w(TAG, "Failed to update live notification", it) }
             if (rescheduleAlarms) {
                 runCatching {
+                    alarmScheduler.cancelEatingWindowReminder()
                     alarmScheduler.scheduleSessionAlarms(
                         sessionId = progress.sessionId,
                         startTime = progress.startTime,
@@ -133,6 +135,10 @@ class FastingSessionCoordinator @Inject constructor(
             runCatching { LiveUpdateRefreshWorker.enqueue(context) }
                 .onFailure { Log.w(TAG, "Failed to enqueue refresh worker", it) }
         } else {
+            if (rescheduleAlarms) {
+                runCatching { syncEatingWindowReminder(now) }
+                    .onFailure { Log.w(TAG, "Failed to sync eating-window reminder", it) }
+            }
             val showingEatingIsland = tryShowEatingWindowIsland(now)
             if (showingEatingIsland) {
                 runCatching { LiveUpdateRefreshWorker.enqueue(context) }
@@ -144,6 +150,38 @@ class FastingSessionCoordinator @Inject constructor(
         }
         runCatching { widgetUpdater.updateAll() }
             .onFailure { Log.w(TAG, "Failed to refresh widgets", it) }
+    }
+
+    private suspend fun syncEatingWindowReminder(now: Instant) {
+        val lastCompleted = sessionRepository.getAllSessions()
+            .filter { it.endTime != null }
+            .maxByOrNull { it.endTime!! }
+        val plans = planRepository.getAllPlans()
+        val selectedPlanId = settingsRepository.getSelectedPlanId()
+        val plan = plans.firstOrNull { it.id == selectedPlanId }
+            ?: lastCompleted?.let { lc -> plans.firstOrNull { it.id == lc.planId } }
+
+        val schedule = EatingWindowReminderCalculator.compute(
+            enabled = settingsRepository.isEatingWindowReminderEnabled(),
+            leadMinutes = settingsRepository.getEatingWindowReminderLeadMinutes(),
+            hasActiveSession = false,
+            lastCompletedEndTime = lastCompleted?.endTime,
+            selectedPlanName = plan?.name,
+            selectedPlanEatingHours = plan?.eatingHours,
+            now = now
+        )
+
+        if (schedule != null) {
+            alarmScheduler.scheduleEatingWindowReminder(
+                triggerAtMillis = schedule.triggerTime.toEpochMilli(),
+                windowEndMillis = schedule.windowEndTime.toEpochMilli(),
+                lastEndedMillis = schedule.lastCompletedEndTime.toEpochMilli(),
+                planName = schedule.planName,
+                leadMinutes = schedule.leadMinutes
+            )
+        } else {
+            alarmScheduler.cancelEatingWindowReminder()
+        }
     }
 
     private suspend fun tryShowEatingWindowIsland(now: Instant): Boolean {

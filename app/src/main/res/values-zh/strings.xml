@@ -276,4 +276,17 @@
     <string name="share_month_fasts_label">本月次数</string>
     <string name="share_total_hours_subtitle">累计 %1$d 小时</string>
     <string name="share_progress_of_plan">%1$d%% · %2$s</string>
+
+    <!-- Gentle Eating-Window Transition Alert (SPEC.md §3.5 & §7.7) -->
+    <string name="notif_eating_reminder_title">进食窗口结束提醒</string>
+    <string name="notif_eating_reminder_desc">每日计划进食窗口结束前轻提醒开始下一轮断食</string>
+    <string name="notif_eating_lead_0">到点</string>
+    <string name="notif_eating_lead_15">15 分钟前</string>
+    <string name="notif_eating_lead_30">30 分钟前</string>
+    <string name="notif_eating_lead_60">1 小时前</string>
+    <string name="notif_eating_ending_title">进食窗口即将结束</string>
+    <string name="notif_eating_ending_body_minutes">距离下一轮 %1$s 断食还有 %2$d 分钟（%3$s）。</string>
+    <string name="notif_eating_ending_body_hour">距离下一轮 %1$s 断食还有 1 小时（%2$s）。</string>
+    <string name="notif_eating_ready_title">准备开始下一轮断食</string>
+    <string name="notif_eating_ready_body">%1$s 进食窗口已到 %2$s，随时可以开始。</string>
 </resources>

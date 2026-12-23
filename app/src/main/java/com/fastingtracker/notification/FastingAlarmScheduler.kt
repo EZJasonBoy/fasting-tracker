@@ -23,6 +23,7 @@ class FastingAlarmScheduler @Inject constructor(
         private const val TAG = "FastingAlarmScheduler"
         private const val REQUEST_CODE_END_BASE = 5000
         private const val REQUEST_CODE_MILESTONE_BASE = 6000
+        private const val REQUEST_CODE_EATING_WINDOW_REMINDER = 7001
     }
 
     private val alarmManager: AlarmManager =
@@ -69,6 +70,41 @@ class FastingAlarmScheduler @Inject constructor(
             alarmManager.cancel(buildMilestonePendingIntent(sessionId, milestone.hours))
         }
         Log.d(TAG, "Cancelled all alarms for session $sessionId")
+    }
+
+    /**
+     * Schedules the single gentle eating-window transition alert (Spec v2.3).
+     */
+    fun scheduleEatingWindowReminder(
+        triggerAtMillis: Long,
+        windowEndMillis: Long,
+        lastEndedMillis: Long,
+        planName: String,
+        leadMinutes: Int
+    ) {
+        scheduleExactOrFallback(
+            triggerAtMillis = triggerAtMillis,
+            pendingIntent = buildEatingWindowReminderPendingIntent(
+                windowEndMillis = windowEndMillis,
+                lastEndedMillis = lastEndedMillis,
+                planName = planName,
+                leadMinutes = leadMinutes
+            )
+        )
+    }
+
+    /**
+     * Cancels any pending eating-window transition alert.
+     */
+    fun cancelEatingWindowReminder() {
+        alarmManager.cancel(
+            buildEatingWindowReminderPendingIntent(
+                windowEndMillis = 0L,
+                lastEndedMillis = 0L,
+                planName = "",
+                leadMinutes = 0
+            )
+        )
     }
 
     private fun scheduleExactOrFallback(triggerAtMillis: Long, pendingIntent: PendingIntent) {
@@ -128,6 +164,27 @@ class FastingAlarmScheduler @Inject constructor(
         return PendingIntent.getBroadcast(
             context,
             requestCode,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+
+    private fun buildEatingWindowReminderPendingIntent(
+        windowEndMillis: Long,
+        lastEndedMillis: Long,
+        planName: String,
+        leadMinutes: Int
+    ): PendingIntent {
+        val intent = Intent(context, FastingAlarmReceiver::class.java).apply {
+            action = FastingAlarmReceiver.ACTION_EATING_WINDOW_REMINDER
+            putExtra(FastingAlarmReceiver.EXTRA_WINDOW_END_MILLIS, windowEndMillis)
+            putExtra(FastingAlarmReceiver.EXTRA_LAST_ENDED_MILLIS, lastEndedMillis)
+            putExtra(FastingAlarmReceiver.EXTRA_PLAN_NAME, planName)
+            putExtra(FastingAlarmReceiver.EXTRA_LEAD_MINUTES, leadMinutes)
+        }
+        return PendingIntent.getBroadcast(
+            context,
+            REQUEST_CODE_EATING_WINDOW_REMINDER,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )

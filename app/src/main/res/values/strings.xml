@@ -276,4 +276,17 @@
     <string name="share_month_fasts_label">Fasts</string>
     <string name="share_total_hours_subtitle">%1$dh total</string>
     <string name="share_progress_of_plan">%1$d%% of %2$s</string>
+
+    <!-- Gentle Eating-Window Transition Alert (SPEC.md §3.5 & §7.7) -->
+    <string name="notif_eating_reminder_title">Eating Window Reminder</string>
+    <string name="notif_eating_reminder_desc">Gentle reminder before your next daily fast</string>
+    <string name="notif_eating_lead_0">At end</string>
+    <string name="notif_eating_lead_15">15m</string>
+    <string name="notif_eating_lead_30">30m</string>
+    <string name="notif_eating_lead_60">1h</string>
+    <string name="notif_eating_ending_title">Eating Window Ending Soon</string>
+    <string name="notif_eating_ending_body_minutes">%2$d min until your next %1$s fast (%3$s).</string>
+    <string name="notif_eating_ending_body_hour">1 hour until your next %1$s fast (%2$s).</string>
+    <string name="notif_eating_ready_title">Ready for Your Next Fast</string>
+    <string name="notif_eating_ready_body">Your %1$s eating window ends at %2$s.</string>
 </resources>

@@ -68,6 +68,8 @@ class SettingsViewModelTest {
         every { settingsRepo.observeSuperIslandEnabled() } returns flowOf(true)
         every { settingsRepo.observeLockScreenVisible() } returns flowOf(false)
         every { settingsRepo.observeMinimalNotification() } returns flowOf(true)
+        every { settingsRepo.observeEatingWindowReminderEnabled() } returns flowOf(false)
+        every { settingsRepo.observeEatingWindowReminderLeadMinutes() } returns flowOf(30)
         every { getLang() } returns flowOf(AppLanguage.ENGLISH)
         every { notifRepo.observeAllSettings() } returns flowOf(listOf(setting))
         every { donation.state } returns MutableStateFlow(DonationState.Idle)
@@ -82,6 +84,8 @@ class SettingsViewModelTest {
             assertFalse(state.isLoading)
             assertEquals(AppTheme.LIGHT, state.theme)
             assertFalse(state.dynamicColor)
+            assertFalse(state.eatingWindowReminderEnabled)
+            assertEquals(30, state.eatingWindowReminderLeadMinutes)
             cancelAndIgnoreRemainingEvents()
         }
 
@@ -89,5 +93,17 @@ class SettingsViewModelTest {
         advanceUntilIdle()
         coVerify(exactly = 1) { notifRepo.upsertSetting(match { it.type == NotificationType.FASTING_START && !it.isEnabled }) }
         coVerify(exactly = 1) { coordinator.syncActiveSurfaces(false, any()) }
+
+        vm.onEatingWindowReminderToggle(true)
+        vm.onEatingWindowReminderLeadMinutesChange(15)
+        advanceUntilIdle()
+        coVerify(exactly = 1) { settingsRepo.setEatingWindowReminderEnabled(true) }
+        coVerify(exactly = 1) { settingsRepo.setEatingWindowReminderLeadMinutes(15) }
+        coVerify(exactly = 2) { coordinator.syncActiveSurfaces(true, any()) }
+
+        vm.onToggleAllNotifications(false)
+        advanceUntilIdle()
+        coVerify(exactly = 1) { settingsRepo.setEatingWindowReminderEnabled(false) }
+        coVerify(exactly = 3) { coordinator.syncActiveSurfaces(true, any()) }
     }
 }

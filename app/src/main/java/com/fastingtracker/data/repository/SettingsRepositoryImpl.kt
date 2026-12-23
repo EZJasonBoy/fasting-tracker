@@ -5,12 +5,14 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.fastingtracker.domain.model.AppLanguage
 import com.fastingtracker.domain.model.AppTheme
 import com.fastingtracker.domain.repository.SettingsRepository
+import com.fastingtracker.domain.util.EatingWindowReminderCalculator
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -34,6 +36,8 @@ class SettingsRepositoryImpl @Inject constructor(
         private val SUPER_ISLAND_ENABLED_KEY = booleanPreferencesKey("super_island_enabled")
         private val LOCK_SCREEN_VISIBLE_KEY = booleanPreferencesKey("lock_screen_visible")
         private val MINIMAL_NOTIFICATION_KEY = booleanPreferencesKey("minimal_notification")
+        private val EATING_WINDOW_REMINDER_ENABLED_KEY = booleanPreferencesKey("eating_window_reminder_enabled")
+        private val EATING_WINDOW_REMINDER_LEAD_MINUTES_KEY = intPreferencesKey("eating_window_reminder_lead_minutes")
         private val LAST_REVIEW_PROMPT_TIMESTAMP_KEY = longPreferencesKey("last_review_prompt_timestamp")
         private val LAST_REVIEW_PROMPT_VERSION_KEY = stringPreferencesKey("last_review_prompt_version")
     }
@@ -153,6 +157,40 @@ class SettingsRepositoryImpl @Inject constructor(
     override suspend fun setMinimalNotification(minimal: Boolean) {
         context.dataStore.edit { preferences ->
             preferences[MINIMAL_NOTIFICATION_KEY] = minimal
+        }
+    }
+
+    override fun observeEatingWindowReminderEnabled(): Flow<Boolean> {
+        // Opt-in default OFF to avoid unsolicited reminders for existing users (Spec v2.3).
+        return context.dataStore.data.map { preferences ->
+            preferences[EATING_WINDOW_REMINDER_ENABLED_KEY] ?: false
+        }
+    }
+
+    override suspend fun isEatingWindowReminderEnabled(): Boolean =
+        observeEatingWindowReminderEnabled().first()
+
+    override suspend fun setEatingWindowReminderEnabled(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[EATING_WINDOW_REMINDER_ENABLED_KEY] = enabled
+        }
+    }
+
+    override fun observeEatingWindowReminderLeadMinutes(): Flow<Int> {
+        return context.dataStore.data.map { preferences ->
+            val raw = preferences[EATING_WINDOW_REMINDER_LEAD_MINUTES_KEY]
+                ?: EatingWindowReminderCalculator.DEFAULT_LEAD_MINUTES
+            EatingWindowReminderCalculator.normalizeLeadMinutes(raw)
+        }
+    }
+
+    override suspend fun getEatingWindowReminderLeadMinutes(): Int =
+        observeEatingWindowReminderLeadMinutes().first()
+
+    override suspend fun setEatingWindowReminderLeadMinutes(minutes: Int) {
+        val normalized = EatingWindowReminderCalculator.normalizeLeadMinutes(minutes)
+        context.dataStore.edit { preferences ->
+            preferences[EATING_WINDOW_REMINDER_LEAD_MINUTES_KEY] = normalized
         }
     }
 

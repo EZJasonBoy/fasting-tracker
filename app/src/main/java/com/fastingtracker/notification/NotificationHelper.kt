@@ -22,6 +22,7 @@ import com.fastingtracker.domain.repository.NotificationRepository
 import com.fastingtracker.domain.repository.SettingsRepository
 import com.fastingtracker.domain.usecase.statistics.FastingProgress
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -42,6 +43,7 @@ class NotificationHelper @Inject constructor(
         const val NOTIFICATION_ID_ONGOING = 1001
         const val NOTIFICATION_ID_MILESTONE = 2001
         const val NOTIFICATION_ID_COMPLETED = 2002
+        const val NOTIFICATION_ID_EATING_REMINDER = 2003
 
         /**
          * Compact elapsed text optimized for Android 16 / HyperOS 4 Super Island pill width:
@@ -444,6 +446,55 @@ class NotificationHelper @Inject constructor(
             .build()
 
         notificationManager.notify(NOTIFICATION_ID_COMPLETED, notification)
+    }
+
+    /**
+     * Posts the single gentle eating-window transition alert (Spec v2.3).
+     */
+    suspend fun showEatingWindowReminderNotification(
+        planName: String,
+        windowEndMillis: Long,
+        leadMinutes: Int
+    ) {
+        if (!hasPostPermission()) return
+        if (!settingsRepository.isEatingWindowReminderEnabled()) return
+
+        val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+        val endTimeStr = Instant.ofEpochMilli(windowEndMillis)
+            .atZone(ZoneId.systemDefault())
+            .format(timeFormatter)
+
+        val title = if (leadMinutes == 0) {
+            context.getString(R.string.notif_eating_ready_title)
+        } else {
+            context.getString(R.string.notif_eating_ending_title)
+        }
+        val body = when (leadMinutes) {
+            0 -> context.getString(R.string.notif_eating_ready_body, planName, endTimeStr)
+            60 -> context.getString(R.string.notif_eating_ending_body_hour, planName, endTimeStr)
+            else -> context.getString(R.string.notif_eating_ending_body_minutes, planName, leadMinutes, endTimeStr)
+        }
+
+        val contentIntent = PendingIntent.getActivity(
+            context,
+            2,
+            Intent(context, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val notification = NotificationCompat.Builder(context, CHANNEL_REMINDER)
+            .setSmallIcon(R.drawable.ic_ft_eating_solid)
+            .setContentTitle(title)
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setContentIntent(contentIntent)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setAutoCancel(true)
+            .build()
+
+        notificationManager.notify(NOTIFICATION_ID_EATING_REMINDER, notification)
     }
 
     private fun subPhaseLabel(subPhase: FastingSubPhase?): String = when (subPhase) {

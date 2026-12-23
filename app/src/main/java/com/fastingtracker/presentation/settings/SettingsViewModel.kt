@@ -59,19 +59,25 @@ class SettingsViewModel @Inject constructor(
             notificationRepository.observeAllSettings(),
             settingsRepository.observeSuperIslandEnabled(),
             settingsRepository.observeLockScreenVisible(),
-            settingsRepository.observeMinimalNotification()
-        ) { notifications, superIsland, lockScreen, minimal ->
-            Quad(notifications, superIsland, lockScreen, minimal)
+            settingsRepository.observeMinimalNotification(),
+            combine(
+                settingsRepository.observeEatingWindowReminderEnabled(),
+                settingsRepository.observeEatingWindowReminderLeadMinutes()
+            ) { enabled, leadMinutes -> enabled to leadMinutes }
+        ) { notifications, superIsland, lockScreen, minimal, eatingReminder ->
+            NotifPrefsBundle(notifications, superIsland, lockScreen, minimal, eatingReminder.first, eatingReminder.second)
         }
-    ) { (theme, dynamicColor, language), (notifications, superIsland, lockScreen, minimal) ->
+    ) { (theme, dynamicColor, language), notifPrefs ->
         SettingsUiState(
             theme = theme,
             dynamicColor = dynamicColor,
             language = language,
-            notificationSettings = notifications,
-            superIslandEnabled = superIsland,
-            lockScreenVisible = lockScreen,
-            minimalNotification = minimal,
+            notificationSettings = notifPrefs.notifications,
+            superIslandEnabled = notifPrefs.superIsland,
+            lockScreenVisible = notifPrefs.lockScreen,
+            minimalNotification = notifPrefs.minimal,
+            eatingWindowReminderEnabled = notifPrefs.eatingReminderEnabled,
+            eatingWindowReminderLeadMinutes = notifPrefs.eatingReminderLeadMinutes,
             isLoading = false,
             errorMessage = null
         )
@@ -111,6 +117,20 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             settingsRepository.setMinimalNotification(minimal)
             coordinator.syncActiveSurfaces(rescheduleAlarms = false)
+        }
+    }
+
+    fun onEatingWindowReminderToggle(enabled: Boolean) {
+        viewModelScope.launch {
+            settingsRepository.setEatingWindowReminderEnabled(enabled)
+            coordinator.syncActiveSurfaces(rescheduleAlarms = true)
+        }
+    }
+
+    fun onEatingWindowReminderLeadMinutesChange(minutes: Int) {
+        viewModelScope.launch {
+            settingsRepository.setEatingWindowReminderLeadMinutes(minutes)
+            coordinator.syncActiveSurfaces(rescheduleAlarms = true)
         }
     }
 
@@ -157,7 +177,10 @@ class SettingsViewModel @Inject constructor(
                     )
                 notificationRepository.upsertSetting(updated)
             }
-            coordinator.syncActiveSurfaces(rescheduleAlarms = false)
+            if (!enabled) {
+                settingsRepository.setEatingWindowReminderEnabled(false)
+            }
+            coordinator.syncActiveSurfaces(rescheduleAlarms = true)
         }
     }
 
@@ -173,7 +196,7 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             localBackupManager.importFromUri(uri)
                 .onSuccess { res ->
-                    coordinator.syncActiveSurfaces(rescheduleAlarms = false)
+                    coordinator.syncActiveSurfaces(rescheduleAlarms = true)
                     _effects.send(SettingsEffect.ImportSuccess(res.plansImported, res.sessionsImported))
                 }
                 .onFailure { e -> _effects.send(SettingsEffect.BackupError(e.message ?: "Import failed")) }
@@ -185,4 +208,11 @@ class SettingsViewModel @Inject constructor(
     fun resetDonation() = donationManager.resetState()
 }
 
-private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)
+private data class NotifPrefsBundle(
+    val notifications: List<NotificationSetting>,
+    val superIsland: Boolean,
+    val lockScreen: Boolean,
+    val minimal: Boolean,
+    val eatingReminderEnabled: Boolean,
+    val eatingReminderLeadMinutes: Int
+)

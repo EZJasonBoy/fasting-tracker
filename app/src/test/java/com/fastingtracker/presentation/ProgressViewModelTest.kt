@@ -1,6 +1,7 @@
 package com.fastingtracker.presentation
 
 import app.cash.turbine.test
+import com.fastingtracker.domain.coordinator.FastingSessionCoordinator
 import com.fastingtracker.domain.model.FastingPhase
 import com.fastingtracker.domain.model.FastingSession
 import com.fastingtracker.domain.model.Plan
@@ -11,12 +12,14 @@ import com.fastingtracker.domain.usecase.fasting.DeleteSessionUseCase
 import com.fastingtracker.domain.usecase.fasting.SaveSessionRecordUseCase
 import com.fastingtracker.domain.usecase.statistics.GetStatisticsUseCase
 import com.fastingtracker.presentation.progress.ProgressViewModel
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -46,6 +49,7 @@ class ProgressViewModelTest {
     fun `reactively computes statistics from observed sessions`() = runTest {
         val sessionRepo = mockk<FastingSessionRepository>(relaxed = true)
         val planRepo = mockk<PlanRepository>(relaxed = true)
+        val coordinator = mockk<FastingSessionCoordinator>(relaxed = true)
         val now = Instant.now()
         val completed = FastingSession(
             id = 1L,
@@ -66,7 +70,8 @@ class ProgressViewModelTest {
             planRepository = planRepo,
             getStatisticsUseCase = GetStatisticsUseCase(sessionRepo, planRepo),
             saveSessionRecordUseCase = SaveSessionRecordUseCase(sessionRepo),
-            deleteSessionUseCase = DeleteSessionUseCase(sessionRepo)
+            deleteSessionUseCase = DeleteSessionUseCase(sessionRepo),
+            coordinator = coordinator
         )
 
         vm.uiState.test {
@@ -78,5 +83,9 @@ class ProgressViewModelTest {
             assertEquals(1, loaded.sessionHistory.size)
             cancelAndIgnoreRemainingEvents()
         }
+
+        vm.deleteSession(1L)
+        advanceUntilIdle()
+        coVerify(exactly = 1) { coordinator.syncActiveSurfaces(true, any()) }
     }
 }

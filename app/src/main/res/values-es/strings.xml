@@ -276,4 +276,17 @@
     <string name="share_month_fasts_label">Ayunos</string>
     <string name="share_total_hours_subtitle">%1$dh en total</string>
     <string name="share_progress_of_plan">%1$d%% de %2$s</string>
+
+    <!-- Gentle Eating-Window Transition Alert (SPEC.md §3.5 & §7.7) -->
+    <string name="notif_eating_reminder_title">Aviso de ventana</string>
+    <string name="notif_eating_reminder_desc">Aviso suave antes de tu próximo ayuno</string>
+    <string name="notif_eating_lead_0">Al final</string>
+    <string name="notif_eating_lead_15">15 min</string>
+    <string name="notif_eating_lead_30">30 min</string>
+    <string name="notif_eating_lead_60">1 h</string>
+    <string name="notif_eating_ending_title">Ventana por terminar</string>
+    <string name="notif_eating_ending_body_minutes">Faltan %2$d min para tu próximo ayuno %1$s (%3$s).</string>
+    <string name="notif_eating_ending_body_hour">Falta 1 hora para tu próximo ayuno %1$s (%2$s).</string>
+    <string name="notif_eating_ready_title">Listo para tu próximo ayuno</string>
+    <string name="notif_eating_ready_body">Tu ventana de comida %1$s termina a las %2$s.</string>
 </resources>

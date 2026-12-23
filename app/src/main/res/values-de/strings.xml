@@ -276,4 +276,17 @@
     <string name="share_month_fasts_label">Anzahl</string>
     <string name="share_total_hours_subtitle">%1$d Std. gesamt</string>
     <string name="share_progress_of_plan">%1$d%% · %2$s</string>
+
+    <!-- Gentle Eating-Window Transition Alert (SPEC.md §3.5 & §7.7) -->
+    <string name="notif_eating_reminder_title">Essensfenster-Hinweis</string>
+    <string name="notif_eating_reminder_desc">Ruhiger Hinweis vor deinem nächsten Fasten</string>
+    <string name="notif_eating_lead_0">Bei Ende</string>
+    <string name="notif_eating_lead_15">15 Min.</string>
+    <string name="notif_eating_lead_30">30 Min.</string>
+    <string name="notif_eating_lead_60">1 Std.</string>
+    <string name="notif_eating_ending_title">Essensfenster endet bald</string>
+    <string name="notif_eating_ending_body_minutes">Noch %2$d Min. bis zum nächsten %1$s-Fasten (%3$s).</string>
+    <string name="notif_eating_ending_body_hour">Noch 1 Std. bis zum nächsten %1$s-Fasten (%2$s).</string>
+    <string name="notif_eating_ready_title">Bereit fürs nächste Fasten</string>
+    <string name="notif_eating_ready_body">Dein %1$s-Essensfenster endet um %2$s.</string>
 </resources>

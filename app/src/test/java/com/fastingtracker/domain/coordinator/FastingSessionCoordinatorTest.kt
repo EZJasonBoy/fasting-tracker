@@ -66,6 +66,8 @@ class FastingSessionCoordinatorTest {
 
     @Before
     fun setup() {
+        coEvery { settingsRepo.isEatingWindowReminderEnabled() } returns false
+        coEvery { settingsRepo.getEatingWindowReminderLeadMinutes() } returns 30
         coordinator = FastingSessionCoordinator(
             context = context,
             startFastingUseCase = startUseCase,
@@ -92,6 +94,7 @@ class FastingSessionCoordinatorTest {
 
         coVerify(exactly = 1) { settingsRepo.setSelectedPlanId(1L) }
         coVerify(exactly = 1) { notifHelper.showOngoingLiveUpdate(sampleProgress) }
+        verify(exactly = 1) { alarmScheduler.cancelEatingWindowReminder() }
         verify(exactly = 1) { alarmScheduler.scheduleSessionAlarms(77L, sampleProgress.startTime, 16, any()) }
         coVerify(exactly = 1) { widgetUpdater.updateAll() }
     }
@@ -192,7 +195,7 @@ class FastingSessionCoordinatorTest {
     }
 
     @Test
-    fun `switchPlan while idle persists selected plan and refreshes surfaces without rescheduling alarms`() = runTest {
+    fun `switchPlan while idle persists selected plan and cancels reminder when disabled or TARGET`() = runTest {
         coEvery { sessionRepo.getActiveSession() } returns null
         coEvery { getProgress(any()) } returns null
         coEvery { sessionRepo.getAllSessions() } returns emptyList()
@@ -203,6 +206,48 @@ class FastingSessionCoordinatorTest {
         coVerify(exactly = 1) { settingsRepo.setSelectedPlanId(2L) }
         coVerify(exactly = 0) { switchPlanUseCase(any(), any()) }
         verify(exactly = 0) { alarmScheduler.scheduleSessionAlarms(any(), any(), any(), any()) }
+        verify(exactly = 1) { alarmScheduler.cancelEatingWindowReminder() }
         coVerify(exactly = 1) { widgetUpdater.updateAll() }
+    }
+
+    @Test
+    fun `endFast schedules eating-window reminder when enabled on DAILY plan and cancels on TARGET`() = runTest {
+        val activeSession = FastingSession(
+            id = 77L, startTime = now.minusSeconds(16L * 3600), endTime = null,
+            planId = 1L, initialPhase = FastingPhase.FASTING,
+            mood = null, hunger = null, waterMl = null, notes = null,
+            createdAt = now, updatedAt = now
+        )
+        val savedSession = activeSession.copy(endTime = now)
+        val plan24h = Plan(5L, "24h", PlanType.TARGET, 24, null, true, now, now)
+
+        coEvery { settingsRepo.isEatingWindowReminderEnabled() } returns true
+        coEvery { settingsRepo.getEatingWindowReminderLeadMinutes() } returns 30
+        coEvery { sessionRepo.getActiveSession() } returns activeSession
+        coEvery { endUseCase(now, 4, null) } returns Result.success(EndFastOutcome.Saved(savedSession))
+        coEvery { getProgress(any()) } returns null
+        coEvery { sessionRepo.getAllSessions() } returns listOf(savedSession)
+        coEvery { planRepo.getAllPlans() } returns listOf(plan168, plan24h)
+        coEvery { settingsRepo.getSelectedPlanId() } returns 1L
+
+        val result = coordinator.endFast(endTime = now, mood = 4, notes = null)
+        assertTrue(result.isSuccess)
+
+        verify(exactly = 1) {
+            alarmScheduler.scheduleEatingWindowReminder(
+                triggerAtMillis = any(),
+                windowEndMillis = any(),
+                lastEndedMillis = now.toEpochMilli(),
+                planName = "16:8",
+                leadMinutes = 30
+            )
+        }
+
+        // Switching while idle to TARGET 24h plan cancels the pending reminder
+        coEvery { sessionRepo.getActiveSession() } returns null
+        coEvery { settingsRepo.getSelectedPlanId() } returns 5L
+        val switchResult = coordinator.switchPlan(newPlanId = 5L)
+        assertTrue(switchResult.isSuccess)
+        verify(exactly = 1) { alarmScheduler.cancelEatingWindowReminder() }
     }
 }

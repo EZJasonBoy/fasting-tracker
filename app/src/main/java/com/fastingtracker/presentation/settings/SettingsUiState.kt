@@ -12,6 +12,8 @@ data class SettingsUiState(
     val superIslandEnabled: Boolean = true,
     val lockScreenVisible: Boolean = true,
     val minimalNotification: Boolean = true,
+    val eatingWindowReminderEnabled: Boolean = false,
+    val eatingWindowReminderLeadMinutes: Int = 30,
     val isLoading: Boolean = true,
     val errorMessage: String? = null
 )
